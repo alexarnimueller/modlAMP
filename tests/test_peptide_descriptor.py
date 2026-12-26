@@ -4,6 +4,7 @@ from os.path import dirname, join
 
 import numpy as np
 
+from modlamp.core import load_scale
 from modlamp.descriptors import PeptideDescriptor
 
 __author__ = "modlab"
@@ -283,6 +284,12 @@ class TestPeptideDescriptor(unittest.TestCase):
     def test_arc_size(self):
         self.A.calculate_arc()
         self.assertEqual(self.A.descriptor.tolist()[0], self.data_arc)
+
+    def test_refractivity_amides(self):
+        # Asn and Gln have their own values, not those of Asp and Glu (scaled by the value of Trp, 42.53)
+        scale = load_scale("refractivity")[1]
+        for aa, value in {"N": 13.28, "D": 12.00, "Q": 17.56, "E": 17.26}.items():
+            self.assertAlmostEqual(scale[aa][0], value / 42.53, places=8)
 
 
 if __name__ == "__main__":
